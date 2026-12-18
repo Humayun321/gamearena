@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Arena — Timed Multi-Game Challenge</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">🏆</span>
+      <div>
+        <div class="brand-title">Game Arena</div>
+        <div class="brand-sub" id="sessionStatusText">Connecting...</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="timer-pill" id="timerPill">
+        <span class="timer-label">SESSION TIMER</span>
+        <span class="timer-value" id="timerValue">--:--</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="player-chip hidden" id="playerChip">
+        <span id="playerChipName">Player</span>
+        <span class="player-chip-score" id="playerChipScore">0 pts</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="openAdminBtn">⚙️ Admin</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Name Entry View -->
+    <section id="viewJoin" class="card join-card hidden">
+      <div class="join-hero">
+        <div class="join-emoji">🎮</div>
+        <h1>Enter the Game Arena</h1>
+        <p class="muted">Enter your name to join the timed multi-game challenge and compete on the live leaderboard.</p>
+      </div>
+      <form id="joinForm" class="join-form">
+        <input
+          type="text"
+          id="playerNameInput"
+          class="input input-lg"
+          placeholder="Your display name..."
+          maxlength="32"
+          required
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary btn-lg">Join Arena →</button>
+      </form>
+      <div id="joinError" class="error-msg hidden"></div>
+    </section>
+
+    <!-- 2. Lobby / Waiting View -->
+    <section id="viewLobby" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="lobby-badge">⏳ Waiting for Admin</div>
+          <h2>Session Not Started Yet</h2>
+          <p class="muted">
+            The admin will activate the session and set the timer shortly. Hang tight—your screen will automatically launch into the games!
+          </p>
+          <div class="lobby-meta">
+            <div><strong>Planned Duration:</strong> <span id="lobbyDuration">05:00</span></div>
+            <div><strong>Games in Lineup:</strong> <span id="lobbyGameCount">0</span></div>
+          </div>
+          <h3>Upcoming Game Serial</h3>
+          <ol class="serial-preview" id="lobbyPlaylist"></ol>
+        </div>
+
+        <div class="card">
+          <h3>Connected Players (<span id="lobbyPlayerCount">0</span>)</h3>
+          <ul class="player-list" id="lobbyPlayers"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Active Session Arena View -->
+    <section id="viewArena" class="hidden">
+      <div class="stepper-card card">
+        <div class="stepper-header">
+          <span class="stepper-title">Game Serial — Jump to any game or skip &amp; return anytime</span>
+          <div class="stepper-nav">
+            <button class="btn btn-secondary btn-sm" id="prevGameBtn">← Previous Game</button>
+            <button class="btn btn-secondary btn-sm" id="nextGameBtn">Skip / Next →</button>
+          </div>
+        </div>
+        <div class="stepper-list" id="gameStepper"></div>
+      </div>
+
+      <div class="card game-stage-card">
+        <div class="game-stage-header">
+          <div>
+            <div class="game-stage-kicker" id="gameSerialBadge">Game 1 of 4</div>
+            <h2 id="gameTitle">Loading...</h2>
+            <p class="muted" id="gameDesc"></p>
+          </div>
+          <div class="game-stage-score">
+            <div class="score-box">
+              <span class="score-box-label">YOUR GAME SCORE</span>
+              <span class="score-box-value" id="currentGameScore">0</span>
+            </div>
+          </div>
+        </div>
+        <div id="gameMount" class="game-mount"></div>
+      </div>
+    </section>
+
+    <!-- 4. Session Ended / Leaderboard View -->
+    <section id="viewLeaderboard" class="hidden">
+      <div class="card leaderboard-card">
+        <div class="lb-header">
+          <div>
+            <div class="lb-badge">🏁 Session Complete</div>
+            <h1>Final Leaderboard</h1>
+            <p class="muted">Time is up! Here are the final standings for this session.</p>
+          </div>
+        </div>
+
+        <div class="podium" id="lbPodium"></div>
+
+        <div class="table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Games Done</th>
+                <th>Breakdown</th>
+                <th>Total Score</th>
+              </tr>
+            </thead>
+            <tbody id="lbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="closeAdminBackdrop"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2>⚙️ Admin Control Center</h2>
+        <button class="btn btn-ghost btn-sm" id="closeAdminBtn">✕</button>
+      </div>
+
+      <!-- Admin Auth Gate -->
+      <div id="adminAuthGate">
+        <p class="muted">Enter the Admin PIN to manage sessions, timers, and games. (Default: <code>admin123</code>)</p>
+        <form id="adminAuthForm" class="inline-form">
+          <input type="password" id="adminPinInput" class="input" placeholder="Admin PIN" required />
+          <button type="submit" class="btn btn-primary">Unlock</button>
+        </form>
+        <div id="adminAuthError" class="error-msg hidden"></div>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div id="adminDashboard" class="hidden">
+        <div class="admin-grid">
+          <!-- Session & Timer Controls -->
+          <div class="admin-panel-box">
+            <h3>⏱️ Session &amp; Timer</h3>
+            <div class="preset-row">
+              <button type="button" class="btn btn-ghost btn-xs preset-btn" data-sec="60">1m</button>
+              <button type="button" class="btn btn-ghost btn-xs preset-btn" data-sec="180">3m</button>
+              <button type="button" class="btn btn-ghost btn-xs preset-btn" data-sec="300">5m</button>
+              <button type="button" class="btn btn-ghost btn-xs preset-btn" data-sec="600">10m</button>
+              <button type="button" class="btn btn-ghost btn-xs preset-btn" data-sec="900">15m</button>
+            </div>
+            <div class="duration-inputs">
+              <label>
+                Minutes
+                <input type="number" id="adminDurMin" class="input" min="0" max="120" value="5" />
+              </label>
+              <label>
+                Seconds
+                <input type="number" id="adminDurSec" class="input" min="0" max="59" value="0" />
+              </label>
+            </div>
+            <div class="admin-actions">
+              <button class="btn btn-success" id="adminStartBtn">▶ Activate Session</button>
+              <button class="btn btn-danger" id="adminEndBtn">⏹ End Now</button>
+              <button class="btn btn-secondary" id="adminResetBtn">↺ Reset to Lobby</button>
+              <button class="btn btn-ghost btn-sm" id="adminClearPlayersBtn">🧹 Clear Players</button>
+            </div>
+            <div id="adminStatusMsg" class="info-msg hidden"></div>
+          </div>
+
+          <!-- Active Playlist Serial -->
+          <div class="admin-panel-box">
+            <div class="box-header-row">
+              <h3>📋 Active Game Serial</h3>
+              <button class="btn btn-secondary btn-xs" id="adminShuffleBtn">🔀 Shuffle Order</button>
+            </div>
+            <ul class="admin-playlist" id="adminPlaylist"></ul>
+          </div>
+        </div>
+
+        <div class="admin-grid" style="margin-top: 1rem;">
+          <!-- Game Catalog -->
+          <div class="admin-panel-box">
+            <h3>📚 Game Library (Click + to Add)</h3>
+            <ul class="admin-catalog" id="adminCatalog"></ul>
+          </div>
+
+          <!-- Create Custom Game -->
+          <div class="admin-panel-box">
+            <h3>➕ Create New Game</h3>
+            <form id="createGameForm" class="stack-form">
+              <div class="form-row-2">
+                <input type="text" id="newGameTitle" class="input" placeholder="Game title (e.g. Space Words)" required maxlength="50" />
+                <select id="newGameType" class="input">
+                  <option value="wordfind">Word Find</option>
+                  <option value="quiz">Trivia / Quiz</option>
+                  <option value="scramble">Word Scramble</option>
+                  <option value="sudoku">Sudoku</option>
+                  <option value="memory">Memory Match</option>
+                  <option value="math">Quick Math</option>
+                  <option value="sliding">Sliding Tiles</option>
+                </select>
+              </div>
+              <div class="form-row-2">
+                <input type="text" id="newGameIcon" class="input" placeholder="Emoji icon (e.g. 🚀)" value="🎯" maxlength="4" />
+                <input type="number" id="newGamePoints" class="input" placeholder="Max points" value="250" min="50" max="1000" />
+              </div>
+              <input type="text" id="newGameDesc" class="input" placeholder="Short description..." maxlength="140" />
+              <div id="newGameConfigArea"></div>
+              <button type="submit" class="btn btn-primary btn-sm">Add New Game &amp; Queue It</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Live Players Monitor -->
+        <div class="admin-panel-box" style="margin-top: 1rem;">
+          <h3>👥 Live Players &amp; Scores</h3>
+          <div id="adminLivePlayers" class="admin-live-players"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

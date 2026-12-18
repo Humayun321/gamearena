@@ -1,0 +1,146 @@
+{
+  "catalog": [
+    {
+      "id": "sudoku-6",
+      "type": "sudoku",
+      "title": "Sudoku (6×6)",
+      "description": "Fill the 6×6 grid so every row, column, and 2×3 box has digits 1–6.",
+      "icon": "🔢",
+      "maxPoints": 300,
+      "isBuiltin": true,
+      "config": {
+        "size": 6
+      }
+    },
+    {
+      "id": "wordfind-tech",
+      "type": "wordfind",
+      "title": "Word Find",
+      "description": "Locate all hidden words horizontally, vertically, or diagonally.",
+      "icon": "🔍",
+      "maxPoints": 250,
+      "isBuiltin": true,
+      "config": {
+        "gridSize": 10,
+        "words": [
+          "PLANET",
+          "GALAXY",
+          "ROCKET",
+          "COMET",
+          "ORBIT",
+          "NEBULA",
+          "STAR"
+        ]
+      }
+    },
+    {
+      "id": "memory-match",
+      "type": "memory",
+      "title": "Memory Match",
+      "description": "Flip cards to match all pairs in as few moves as possible.",
+      "icon": "🃏",
+      "maxPoints": 200,
+      "isBuiltin": true,
+      "config": {
+        "pairs": 8
+      }
+    },
+    {
+      "id": "quick-math",
+      "type": "math",
+      "title": "Quick Math Sprint",
+      "description": "Solve 10 rapid arithmetic challenges accurately.",
+      "icon": "⚡",
+      "maxPoints": 250,
+      "isBuiltin": true,
+      "config": {
+        "totalQuestions": 10
+      }
+    },
+    {
+      "id": "word-scramble",
+      "type": "scramble",
+      "title": "Word Scramble",
+      "description": "Unscramble 6 jumbled words before moving on.",
+      "icon": "🔤",
+      "maxPoints": 200,
+      "isBuiltin": true,
+      "config": {
+        "words": [
+          {
+            "word": "PUZZLE",
+            "hint": "A brain-teasing game"
+          },
+          {
+            "word": "CIPHER",
+            "hint": "A secret code"
+          },
+          {
+            "word": "TROPHY",
+            "hint": "Prize for the winner"
+          },
+          {
+            "word": "ARCADE",
+            "hint": "Place full of games"
+          },
+          {
+            "word": "VICTORY",
+            "hint": "Winning the match"
+          },
+          {
+            "word": "RIDDLE",
+            "hint": "A tricky question"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sliding-puzzle",
+      "type": "sliding",
+      "title": "Sliding Tiles (3×3)",
+      "description": "Slide numbered tiles into order from 1 to 8.",
+      "icon": "🧩",
+      "maxPoints": 250,
+      "isBuiltin": true,
+      "config": {
+        "size": 3
+      }
+    }
+  ],
+  "playlist": [
+    {
+      "instanceId": "inst_quick-math_1",
+      "gameId": "quick-math"
+    },
+    {
+      "instanceId": "inst_memory-match_1",
+      "gameId": "memory-match"
+    },
+    {
+      "instanceId": "inst_wordfind-tech_1",
+      "gameId": "wordfind-tech"
+    },
+    {
+      "instanceId": "inst_sudoku-6_1",
+      "gameId": "sudoku-6"
+    }
+  ],
+  "session": {
+    "id": "sess_1797604516439",
+    "status": "idle",
+    "durationSeconds": 300,
+    "startedAt": null,
+    "endsAt": null,
+    "endedAt": null
+  },
+  "players": {
+    "p_a19b6d7071f0": {
+      "id": "p_a19b6d7071f0",
+      "name": "humayun",
+      "joinedAt": 1797604062171,
+      "scores": {},
+      "totalScore": 0,
+      "completedCount": 0
+    }
+  }
+}

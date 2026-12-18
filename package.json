@@ -1,0 +1,12 @@
+{
+  "name": "game-arena",
+  "version": "1.0.0",
+  "description": "Multi-game timed session web app with admin controls and live leaderboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["games", "sudoku", "word-find", "leaderboard"],
+  "license": "ISC",
+  "type": "commonjs"
+}
