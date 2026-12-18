@@ -1,7 +1,9 @@
 import { mountGame } from './games.js';
+import { getLocalState, localApiPost, subscribeLocalState } from './localBackend.js';
 
 const $ = (id) => document.getElementById(id);
 
+let useLocalBackend = false;
 let appState = null;
 let clockOffsetMs = 0;
 let currentPlayer = {
@@ -30,6 +32,9 @@ function formatTime(totalSeconds) {
 }
 
 async function apiPost(url, payload) {
+  if (useLocalBackend) {
+    return localApiPost(url, payload);
+  }
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -603,15 +608,26 @@ function connectSSE() {
   };
 }
 
-// Initial bootstrap
+// Initial bootstrap (try Node API first, fallback to static localStorage backend for GitHub Pages)
 fetch('/api/state')
-  .then((r) => r.json())
+  .then((r) => {
+    const ct = r.headers.get('content-type') || '';
+    if (!r.ok || !ct.includes('application/json')) throw new Error('No API server');
+    return r.json();
+  })
   .then((initial) => {
     clockOffsetMs = initial.serverTime - Date.now();
     appState = initial;
     renderApp();
     connectSSE();
   })
-  .catch((err) => {
-    console.error('Failed to load initial state:', err);
+  .catch(() => {
+    useLocalBackend = true;
+    appState = getLocalState();
+    clockOffsetMs = 0;
+    renderApp();
+    subscribeLocalState((incoming) => {
+      appState = incoming;
+      renderApp();
+    });
   });
